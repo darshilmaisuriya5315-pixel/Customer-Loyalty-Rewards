@@ -1,0 +1,18 @@
+# AI development log
+
+This log records eight material AI interactions from the build. Prompts are summarized rather than quoted verbatim. It includes the mistakes found during review and the correction made, not just successful output.
+
+| # | Prompt / interaction | AI result | Review, mistake, and correction |
+|---|---|---|---|
+| 1 | User asked to design/build a factory customer loyalty system and specified React + Vite after clarification. | Created a Vite React scaffold and designed the customer/admin shell. | The initial application brief left deployment, verification, and reward policies open. These gaps were documented in `ASSUMPTIONS.md` rather than silently treated as settled client requirements. |
+| 2 | Scaffold the app from PowerShell. | Tried `npm create vite@latest`. | **Mistake:** PowerShell blocked `npm.ps1` due to execution policy. The failure was explicit; switched to `npm.cmd create vite@latest . -- --template react`, which succeeded without changing machine policy. |
+| 3 | Replace the starter files with the loyalty interface. | The first patch targeted paths without the drive prefix. | **Mistake:** patch tool reported the file did not exist. Corrected the workspace paths to `D:/darshil maisuriya/...` and then applied the changes. |
+| 4 | Implement the customer code validation interaction. | The first demo implementation treated every non-empty code except one known used code as valid and claimed points were awarded. | **Mistake:** this was a false-positive validation path and contradicted one-time secure redemption. Reviewing the handler showed that arbitrary values could be accepted. Replaced it with an allow-list of issued demo codes, unknown-code rejection, and reused-code rejection. `ASSUMPTIONS.md` now explicitly states local browser validation is not production security. |
+| 5 | Run and inspect the app in a browser. | Opened `127.0.0.1:5173`, which returned an unrelated app. | **Mistake:** assumed the default port was the new Vite server. The browser content did not match the app; checked the Vite startup output, found port 5173 occupied, and opened the app on Vite's assigned port 5174 instead. |
+| 6 | Review code-scanning UI behavior. | Initial layout showed an enabled camera-scanning button, but no camera decoder was implemented. | **Mistake:** visual affordance implied a working scanner. Disabled the control, labeled it “Camera scanning coming soon,” and documented manual entry as the only working demo proof flow. |
+| 7 | Verify customer redemption in browser automation. | A role lookup for “Customer” matched both “Customer” and “Customers.” | **Mistake:** the selector was ambiguous and failed strict matching. Changed the test to use an exact accessible name. The follow-up verified unknown rejection, first valid redemption, repeat rejection, and repeat rejection after reload. |
+| 8 | User supplied repository documentation requirements. | Added README, assumptions, architecture, AI log, `.env.example`, and manual test documentation. | Cross-checked the docs against implemented behavior: labeled local storage and seeded records as demo-only, stated there is no deployed URL, and did not claim registration, camera scanning, reward claims, or backend protection are implemented. |
+
+## Reflection
+
+The most important correction was not trusting the first plausible code-validation implementation. An unknown code must never look successful, and a client-side allow-list/local-storage flag is still not trustworthy against a user who controls the browser. The architecture therefore separates what the demo demonstrates from what a production API/database must enforce.
